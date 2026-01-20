@@ -1,0 +1,115 @@
+debugX = true
+
+-- LOAD RAYFIELD
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- CREATE WINDOW
+local Window = Rayfield:CreateWindow({
+   Name = "Big Hub",
+   Icon = 0,
+   LoadingTitle = "Big Hub Script",
+   LoadingSubtitle = "by YourName",
+   Theme = "Default",
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false,
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "BigHubConfigs",
+      FileName = "Config"
+   },
+
+   Discord = { Enabled = false },
+
+   KeySystem = false,
+})
+
+-- CREATE TAB
+local Tab = Window:CreateTab("Main", 4483362458)
+local Section = Tab:CreateSection("Features")
+
+-- =====================
+-- AUTO SWING TOGGLE
+-- =====================
+getgenv().autoSwing = false
+
+Tab:CreateToggle({
+    Name = "Auto Swing",
+    CurrentValue = false,
+    Flag = "AutoSwing",
+    Callback = function(value)
+        getgenv().autoSwing = value
+        if value then
+            task.spawn(function()
+                local ReplicatedStorage = game:GetService("ReplicatedStorage")
+                local AxeSwing = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("AxeSwing")
+                while getgenv().autoSwing do
+                    AxeSwing:FireServer()
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
+
+-- =====================
+-- AUTO COLLECT TOGGLE
+-- =====================
+getgenv().autoWateringCan = false
+
+Tab:CreateToggle({
+    Name = "Auto Collect Watering Can",
+    CurrentValue = false,
+    Flag = "AutoCollect",
+    Callback = function(value)
+        getgenv().autoWateringCan = value
+        if value then
+            task.spawn(function()
+                -- BLOCK NOTIFICATIONS
+                local old
+                old = hookmetamethod(game, "__namecall", function(self, ...)
+                    if getnamecallmethod() == "SetCore" then
+                        local args = {...}
+                        if args[1] == "SendNotification" then
+                            return nil
+                        end
+                    end
+                    return old(self, ...)
+                end)
+
+                local ReplicatedStorage = game:GetService("ReplicatedStorage")
+                local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ClickWateringCan")
+                
+                while getgenv().autoWateringCan do
+                    for _, folder in pairs(workspace.Mutations:GetChildren()) do
+                        local can = folder:FindFirstChild("WateringCan")
+                        if can then
+                            Remote:FireServer(can)
+                            task.wait(0.3)
+                        end
+                    end
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
+
+-- =====================
+-- TELEPORT BUTTON
+-- =====================
+Tab:CreateButton({
+    Name = "Teleport to Plaza",
+    Callback = function()
+        local player = game.Players.LocalPlayer
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(0, 4.5340004, 0, 1,0,0,0,1,0,0,0,1)
+        end
+    end
+})
+
+-- =====================
+-- LOAD CONFIGURATION
+-- =====================
+Rayfield:LoadConfiguration()
