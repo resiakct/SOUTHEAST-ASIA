@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SEA — Southeast Asia | ML Squad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#eef1f8; --bg2:#e2e8f5; --panel:#ffffff; --panel2:#f4f6fc;
+        --ink:#10182e; --muted:#4c5875; --line:#c9d2e8;
+        --gold:#b8860b; --gold-bright:#e9b949; --purple:#6d28c9; --purple-bright:#9b5cff;
+        --pink:#d14d7e; --cyan:#0e7fa8; --good:#177a4c;
+        --map-bg:#16223f; --map-lane:#2c4476; --map-river:#1d5f86; --map-line:#47639c;
+        --shadow:0 18px 44px rgba(16,24,46,.16);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#070c1a; --bg2:#0b1226; --panel:#0e1730; --panel2:#121e3d;
+          --ink:#eef2ff; --muted:#a7b3d4; --line:#26355c;
+          --gold:#e9b949; --gold-bright:#ffd97a; --purple:#9b5cff; --purple-bright:#c39aff;
+          --pink:#ff8fb5; --cyan:#4cc9f0; --good:#4ade80;
+          --map-bg:#0a142e; --map-lane:#1d3263; --map-river:#14506f; --map-line:#33508c;
+          --shadow:0 18px 44px rgba(0,0,0,.5);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; color:var(--ink);
+        font-family:"Barlow",system-ui,sans-serif; font-size:17px; line-height:1.55;
+        background:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+        background-size:56px 56px,56px 56px,100% 100%;
+        background-blend-mode:soft-light,soft-light,normal;
+      }
+      .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+      h1,h2,h3{font-family:"Chakra Petch","Barlow",sans-serif;line-height:1.05;margin:0}
+      p{margin:0}
+      a{color:inherit}
+      .cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+
+      /* top bar */
+      .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+      .topbar .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+      .mark{display:flex;align-items:center;gap:10px;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:20px;letter-spacing:.06em;text-decoration:none;padding:8px 0}
+      .mark .shield{width:32px;height:36px;flex:none;display:grid;place-items:center;color:#10182e;background:linear-gradient(160deg,var(--gold-bright),var(--gold));clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);font-size:13px}
+      .topbar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+      .topbar nav a{text-decoration:none;font-weight:600;font-size:15px;padding:9px 12px;border-radius:8px}
+      .topbar nav a:hover{background:var(--panel2)}
+
+      /* hero */
+      .hero{padding:52px 0 40px}
+      .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+      .region{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+      .region .dot{width:9px;height:9px;border-radius:50%;background:var(--good)}
+      .hero h1{font-size:clamp(52px,9vw,96px);letter-spacing:.01em;margin:18px 0 4px}
+      .hero h1 .sea{color:var(--gold)}
+      .hero .full{font-size:clamp(20px,3.4vw,30px);font-weight:600;color:var(--muted);letter-spacing:.22em}
+      .hero .tag{margin-top:18px;font-size:clamp(19px,2.6vw,23px);max-width:32ch}
+      .hero .tag b{color:var(--purple)}
+      .hero .tag b.g{color:var(--gold)}
+      .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+      .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:700;font-size:16px;padding:12px 20px;color:#10182e;background:linear-gradient(160deg,var(--gold-bright),var(--gold));clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+      .btn.ghost{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+      .btn:hover{filter:brightness(1.06)}
+      .btn:active{transform:translateY(1px)}
+      .stats{display:flex;gap:0;margin-top:34px;border:1px solid var(--line);background:var(--panel);max-width:520px}
+      .stats > div{flex:1;padding:12px 14px;text-align:center}
+      .stats > div + div{border-left:1px solid var(--line)}
+      .stats .n{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:28px;line-height:1}
+      .stats .l{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+
+      /* map card */
+      .mapcard{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+      .mapcard-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+      .mapcard-head h2{font-size:19px}
+      .mapcard-head span{font-size:13px;color:var(--muted);font-weight:600}
+      .map{width:100%;height:auto;display:block;border-radius:10px}
+      .map .pin{cursor:pointer}
+      .map .pin circle.core{stroke:#fff;stroke-width:2.5}
+      .map .pin text{font-family:"Barlow",sans-serif;font-weight:700;fill:#fff;pointer-events:none}
+      .map .pin .halo{fill:none;stroke-width:2;opacity:.85}
+      .map .pin.sel .halo{animation:pulse 1.6s ease-out infinite}
+      @keyframes pulse{0%{r:16;opacity:.9}100%{r:30;opacity:0}}
+      .map-readout{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:92px}
+      .map-readout .who{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:20px}
+      .map-readout .role{color:var(--muted);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase}
+      .map-readout p{margin-top:6px;color:var(--muted)}
+      .map-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+      .chip-btn{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:10px 8px;border-radius:10px;cursor:pointer;min-height:44px}
+      .chip-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+      /* sections */
+      section{padding:44px 0}
+      .sec-head{margin-bottom:22px}
+      .sec-head .cond{color:var(--gold);font-weight:700;font-size:15px}
+      .sec-head h2{font-size:clamp(30px,5vw,44px);margin-top:4px}
+      .sec-head p{color:var(--muted);margin-top:8px;max-width:62ch}
+
+      /* duo */
+      .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+      .player{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+      .player .banner{padding:26px 26px 18px;color:#fff;position:relative}
+      .player.myx .banner{background:linear-gradient(135deg,#2a0a54,#6d28c9 58%,#3b1478)}
+      .player.sze .banner{background:linear-gradient(135deg,#7a4a06,#c98a12 55%,#8a5a08)}
+      .player .banner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.07) 26px 28px);pointer-events:none}
+      .player .ign{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(44px,7vw,64px);line-height:1;position:relative;z-index:1}
+      .player .lane{position:relative;z-index:1;display:inline-block;margin-top:10px;background:rgba(0,0,0,.32);padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+      .player .body{padding:22px 26px 26px}
+      .fav{display:flex;align-items:center;gap:14px}
+      .fav .orb{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:22px;color:#fff}
+      .myx .orb{background:radial-gradient(circle at 32% 30%,#c39aff,#6d28c9 70%)}
+      .sze .orb{background:radial-gradient(circle at 32% 30%,#ffe3a3,#c98a12 70%)}
+      .fav .lbl{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+      .fav .hero-name{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:26px;line-height:1.1}
+      .player .desc{margin-top:16px;color:var(--muted)}
+      .skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+      .skills li{font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:999px}
+      .player .job{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);font-weight:600}
+      .player .job span{color:var(--muted);font-weight:500}
+
+      /* combo */
+      .combo{margin-top:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:26px;clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+      .combo-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+      .combo-top h3{font-size:24px}
+      .combo-top .btn{margin-left:auto}
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+      .step{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:16px;opacity:.45;transition:opacity .35s,border-color .35s,transform .35s}
+      .step.on{opacity:1;border-color:var(--gold);transform:translateY(-3px)}
+      .step .num{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:14px;color:var(--gold);letter-spacing:.14em}
+      .step h4{margin:6px 0 4px;font-size:18px;font-family:"Chakra Petch",sans-serif}
+      .step p{color:var(--muted);font-size:15px}
+      .step .actor{font-weight:700}
+      .step .actor.p{color:var(--purple)} .step .actor.g{color:var(--gold)}
+
+      /* open slots */
+      .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+      .slot{background:var(--panel);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);width:100%}
+      .slot:hover{border-color:var(--gold)}
+      .slot[aria-pressed="true"]{border-style:solid;border-color:var(--gold);background:var(--panel2)}
+      .slot .open{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--good);border:1px solid currentColor;padding:2px 9px;border-radius:999px;text-transform:uppercase}
+      .slot h3{font-size:24px;margin-top:12px}
+      .slot p{color:var(--muted);font-size:15px;margin-top:6px}
+      .slot .plus{font-family:"Chakra Petch",sans-serif;font-size:30px;color:var(--muted);line-height:1;margin-top:14px}
+      .apply{margin-top:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:26px;clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+      .apply h3{font-size:24px}
+      .apply p{color:var(--muted);margin-top:8px;max-width:64ch}
+      .apply-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+      .apply .msg{font-weight:600;color:var(--good)}
+      .taken{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+      .taken span{font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--panel2);color:var(--muted)}
+      .taken b{color:var(--ink)}
+
+      footer{padding:36px 0 calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);margin-top:20px}
+      footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+      footer .big{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:22px}
+      footer p{color:var(--muted)}
+      footer .right{margin-left:auto;text-align:right}
+
+      @media (max-width:860px){
+        .hero{padding-top:36px}
+        .hero-grid{grid-template-columns:1fr;gap:28px}
+        .duo{grid-template-columns:1fr}
+        .steps{grid-template-columns:1fr}
+        .slots{grid-template-columns:1fr}
+        .combo-top .btn{margin-left:0}
+        footer .right{margin-left:0;text-align:left}
+        .topbar nav a{padding:9px 8px;font-size:14px}
+      }
+      @media (max-width:560px){
+        .mark .full-name{display:none}
+        .topbar .wrap{gap:8px}
+        .topbar nav{flex-wrap:nowrap}
+        .topbar nav a{padding:9px 7px;font-size:14px;white-space:nowrap}
+      }
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        .map .pin.sel .halo{animation:none}
+        .step{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="mark" href="#top"><span class="shield">SEA</span><span class="full-name">SOUTHEAST ASIA</span></a>
+        <nav aria-label="Sections">
+          <a href="#duo">The Duo</a>
+          <a href="#combo">Combo</a>
+          <a href="#slots">Open Slots</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="region"><span class="dot" aria-hidden="true"></span> Mobile Legends &middot; SEA server</span>
+            <h1><span class="sea">SEA</span></h1>
+            <p class="full cond">Southeast Asia</p>
+            <p class="tag">Isang <b>midlaner</b>, isang <b class="g">roamer</b> &mdash; at buong mapa ang playground namin. Ito ang squad nina <b>myx</b> at <b class="g">sze</b>.</p>
+            <div class="hero-cta">
+              <a class="btn" href="#duo">Kilalanin ang duo</a>
+              <a class="btn ghost" href="#slots">Sumali sa squad</a>
+            </div>
+            <div class="stats" aria-label="Squad status">
+              <div><div class="n">2</div><div class="l">Members</div></div>
+              <div><div class="n">2</div><div class="l">Roles filled</div></div>
+              <div><div class="n">3</div><div class="l">Open slots</div></div>
+            </div>
+          </div>
+
+          <div class="mapcard" aria-label="Interactive lane map">
+            <div class="mapcard-head">
+              <h2>Ang Mapa</h2>
+              <span>Pindutin ang pin</span>
+            </div>
+            <svg class="map" viewBox="0 0 400 400" role="img" aria-label="MOBA map na may mid lane at roam path">
+              <rect x="0" y="0" width="400" height="400" fill="var(--map-bg)"/>
+              <!-- jungle blocks -->
+              <g fill="var(--map-lane)" opacity=".45">
+                <rect x="86" y="52" width="86" height="86" rx="10" transform="rotate(45 129 95)"/>
+                <rect x="228" y="262" width="86" height="86" rx="10" transform="rotate(45 271 305)"/>
+                <rect x="228" y="52" width="86" height="86" rx="10" transform="rotate(45 271 95)" opacity=".55"/>
+                <rect x="86" y="262" width="86" height="86" rx="10" transform="rotate(45 129 305)" opacity=".55"/>
+              </g>
+              <!-- river: NW to SE, perpendicular to the mid lane -->
+              <path d="M-30 -30 L430 430" stroke="var(--map-river)" stroke-width="66" fill="none" opacity=".55"/>
+              <!-- lanes -->
+              <g stroke="var(--map-line)" stroke-width="17" stroke-linecap="round" fill="none">
+                <path d="M52 348 L52 52 L348 52"/>
+                <path d="M52 348 L348 348 L348 52"/>
+              </g>
+              <path d="M52 348 L348 52" stroke="#e9b949" stroke-width="19" stroke-linecap="round" fill="none" opacity=".9"/>
+              <path d="M52 348 L348 52" stroke="#fff3d6" stroke-width="3" stroke-dasharray="10 12" fill="none"/>
+              <!-- bases -->
+              <circle cx="52" cy="348" r="21" fill="#2f6fd0" stroke="#fff" stroke-width="3"/>
+              <circle cx="348" cy="52" r="21" fill="#c0392b" stroke="#fff" stroke-width="3"/>
+              <!-- lane labels -->
+              <g font-family="Barlow Condensed, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="#cfe0ff">
+                <text x="200" y="40" text-anchor="middle">EXP LANE</text>
+                <text x="200" y="378" text-anchor="middle">GOLD LANE</text>
+                <text x="238" y="150" transform="rotate(-45 238 150)" text-anchor="middle" fill="#ffe9b0">MID LANE</text>
+              </g>
+              <!-- roam path -->
+              <path id="roamPath" d="M92 308 C140 268 118 214 168 196 C208 182 214 140 252 118" fill="none" stroke="#ffd97a" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+              <!-- pins -->
+              <g class="pin sel" id="pin-myx" role="button" tabindex="0" aria-label="myx, midlaner">
+                <circle class="halo" cx="200" cy="200" r="16" stroke="#c39aff"/>
+                <circle class="core" cx="200" cy="200" r="17" fill="#6d28c9"/>
+                <text x="200" y="206" text-anchor="middle" font-size="15">myx</text>
+              </g>
+              <g class="pin" id="pin-sze" role="button" tabindex="0" aria-label="sze, roamer">
+                <circle class="halo" cx="150" cy="238" r="16" stroke="#ffd97a"/>
+                <circle class="core" cx="150" cy="238" r="17" fill="#c98a12"/>
+                <text x="150" y="244" text-anchor="middle" font-size="15">sze</text>
+              </g>
+            </svg>
+            <div class="map-readout" id="mapReadout" aria-live="polite"></div>
+            <div class="map-btns">
+              <button type="button" class="chip-btn" id="btn-myx" aria-pressed="true">myx &middot; Mid</button>
+              <button type="button" class="chip-btn" id="btn-sze" aria-pressed="false">sze &middot; Roam</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="duo">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="cond">Roster</p>
+            <h2>The Duo</h2>
+            <p>Dalawa pa lang kami, pero kumpleto na ang pinakaimportanteng tambalan sa mapa: ang mid na nagse-setup ng plays, at ang roam na nagbabantay sa kanya.</p>
+          </div>
+
+          <div class="duo">
+            <article class="player myx">
+              <div class="banner">
+                <div class="ign">myx</div>
+                <span class="lane">Midlaner</span>
+              </div>
+              <div class="body">
+                <div class="fav">
+                  <div class="orb" aria-hidden="true">S</div>
+                  <div>
+                    <div class="lbl">Favorite hero</div>
+                    <div class="hero-name">Selena</div>
+                  </div>
+                </div>
+                <p class="desc">Ang Abyssal Witch ng squad. Isang tamang Abyssal Arrow lang, tapos na ang usapan &mdash; long-range stun, tapos papasok bilang Primal Darkness para tapusin ang laban.</p>
+                <ul class="skills">
+                  <li>Abyssal Arrow</li>
+                  <li>Abyssal Trap</li>
+                  <li>Primal Darkness</li>
+                </ul>
+                <p class="job">Trabaho sa mapa: <span>hawakan ang mid, mag-rotate, at hulihin ang kalaban bago pa magsimula ang teamfight.</span></p>
+              </div>
+            </article>
+
+            <article class="player sze">
+              <div class="banner">
+                <div class="ign">sze</div>
+                <span class="lane">Roamer</span>
+              </div>
+              <div class="body">
+                <div class="fav">
+                  <div class="orb" aria-hidden="true">R</div>
+                  <div>
+                    <div class="lbl">Favorite hero</div>
+                    <div class="hero-name">Rafaela</div>
+                  </div>
+                </div>
+                <p class="desc">Ang anghel ng squad &mdash; literal. Si Rafa ang dahilan kung bakit hindi namamatay ang duo: heal, speed boost, at isang Holy Baptism na pang-stun sa buong kalaban.</p>
+                <ul class="skills">
+                  <li>Light of Retribution</li>
+                  <li>Holy Healing</li>
+                  <li>Holy Baptism</li>
+                </ul>
+                <p class="job">Trabaho sa mapa: <span>magbigay ng vision, magligtas ng kakampi, at siguraduhing buhay si myx pagkatapos ng bawat dive.</span></p>
+              </div>
+            </article>
+          </div>
+
+          <div class="combo" id="combo">
+            <div class="combo-top">
+              <div>
+                <p class="cond" style="color:var(--gold);font-weight:700;font-size:14px">Signature play</p>
+                <h3>Ang Arrow + Baptism Combo</h3>
+              </div>
+              <button type="button" class="btn" id="playCombo">I-play ang combo</button>
+            </div>
+            <div class="steps">
+              <div class="step" data-step="0">
+                <div class="num">STEP 01</div>
+                <h4><span class="actor g">sze</span> &middot; Holy Healing</h4>
+                <p>Speed boost muna. Mabilis na papasok ang duo sa river bush bago pa makapag-react ang kalaban.</p>
+              </div>
+              <div class="step" data-step="1">
+                <div class="num">STEP 02</div>
+                <h4><span class="actor p">myx</span> &middot; Abyssal Arrow</h4>
+                <p>Long-range arrow mula sa dilim. Pag tumama, stunned ang target &mdash; ito na ang go signal.</p>
+              </div>
+              <div class="step" data-step="2">
+                <div class="num">STEP 03</div>
+                <h4><span class="actor g">sze</span> &middot; Holy Baptism</h4>
+                <p>Area stun pang-follow up habang nagda-dive si Selena. Heal palabas, buhay ang duo, patay ang kalaban.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="slots">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="cond">Recruitment</p>
+            <h2>Tatlong Slot Pa ang Bukas</h2>
+            <p>Kumpleto na ang mid at roam. Ang kulang na lang: jungler na magdadala ng objectives, at dalawang sidelaner na hindi matitinag. Piliin ang lane mo.</p>
+          </div>
+
+          <div class="slots" role="group" aria-label="Open lanes">
+            <button type="button" class="slot" data-lane="Jungler" aria-pressed="true">
+              <span class="open">Open slot</span>
+              <h3>Jungler</h3>
+              <p>Turtle, Lord, at retri timing. Ikaw ang puso ng early game ng SEA.</p>
+              <div class="plus" aria-hidden="true">+</div>
+            </button>
+            <button type="button" class="slot" data-lane="Gold Lane" aria-pressed="false">
+              <span class="open">Open slot</span>
+              <h3>Gold Lane</h3>
+              <p>Farm muna, tapos buhat sa late game. Babantayan ka ni sze, promise.</p>
+              <div class="plus" aria-hidden="true">+</div>
+            </button>
+            <button type="button" class="slot" data-lane="EXP Lane" aria-pressed="false">
+              <span class="open">Open slot</span>
+              <h3>EXP Lane</h3>
+              <p>1v1 sa taas, tapos teleport sa teamfight. Ang frontline ng squad.</p>
+              <div class="plus" aria-hidden="true">+</div>
+            </button>
+          </div>
+
+          <div class="apply">
+            <h3 id="applyTitle">Gusto mong maging Jungler ng SEA?</h3>
+            <p id="applyText">I-copy ang message na ito at i-send kay myx. Palitan mo lang ang IGN at favorite hero mo.</p>
+            <div class="apply-row">
+              <button type="button" class="btn" id="copyApply">I-copy ang application</button>
+              <span class="msg" id="copyMsg" aria-live="polite"></span>
+            </div>
+            <div class="taken">
+              <span>Mid Lane &mdash; <b>myx</b> (Selena)</span>
+              <span>Roam &mdash; <b>sze</b> (Rafaela)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div>
+          <p class="big">SEA &mdash; Southeast Asia</p>
+          <p>myx sa mid. sze sa roam. Kita-kits sa Land of Dawn.</p>
+        </div>
+        <div class="right">
+          <p class="cond" style="font-weight:700">Mid + Roam Duo</p>
+          <p>Selena &times; Rafaela</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var players = {
+          myx: {
+            who: "myx",
+            role: "Midlaner · Selena",
+            text: "Nasa gitna ng mapa, nag-aabang ng Abyssal Arrow. Siya ang unang gagalaw kapag may nahuli — at ang huling aatras kapag may teamfight."
+          },
+          sze: {
+            who: "sze",
+            role: "Roamer · Rafaela",
+            text: "Hindi naka-stay sa isang lane. Umiikot siya sa river at mga bush para sa vision, tapos biglang lilitaw na may heal kapag kailangan mo siya."
+          }
+        };
+        var readout = document.getElementById("mapReadout");
+        function selectPlayer(key) {
+          var p = players[key];
+          readout.innerHTML = "";
+          var who = document.createElement("div");
+          who.className = "who";
+          who.textContent = p.who + " ";
+          var role = document.createElement("span");
+          role.className = "role";
+          role.textContent = p.role;
+          who.appendChild(role);
+          var text = document.createElement("p");
+          text.textContent = p.text;
+          readout.appendChild(who);
+          readout.appendChild(text);
+          ["myx", "sze"].forEach(function (k) {
+            document.getElementById("pin-" + k).classList.toggle("sel", k === key);
+            document.getElementById("btn-" + k).setAttribute("aria-pressed", k === key ? "true" : "false");
+          });
+        }
+        ["myx", "sze"].forEach(function (k) {
+          document.getElementById("btn-" + k).addEventListener("click", function () { selectPlayer(k); });
+          var pin = document.getElementById("pin-" + k);
+          pin.addEventListener("click", function () { selectPlayer(k); });
+          pin.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPlayer(k); }
+          });
+        });
+        selectPlayer("myx");
+
+        /* combo stepper */
+        var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+        var playBtn = document.getElementById("playCombo");
+        var timers = [];
+        playBtn.addEventListener("click", function () {
+          timers.forEach(clearTimeout);
+          timers = [];
+          steps.forEach(function (s) { s.classList.remove("on"); });
+          playBtn.textContent = "Ginagawa ang combo…";
+          steps.forEach(function (s, i) {
+            timers.push(setTimeout(function () {
+              s.classList.add("on");
+              if (i === steps.length - 1) {
+                timers.push(setTimeout(function () {
+                  playBtn.textContent = "I-play ulit ang combo";
+                }, 500));
+              }
+            }, 450 + i * 1100));
+          });
+        });
+
+        /* open slots / application */
+        var laneNotes = {
+          "Jungler": "Ikaw ang kukuha ng Turtle at Lord, at ikaw ang kasama ni sze sa early rotations.",
+          "Gold Lane": "Mag-farm ka nang payapa sa baba — si sze ang magbabantay sa'yo hanggang late game.",
+          "EXP Lane": "Hawakan mo ang taas mag-isa, tapos dumating ka sa teamfight na parang bagyo."
+        };
+        var chosenLane = "Jungler";
+        var applyTitle = document.getElementById("applyTitle");
+        var applyText = document.getElementById("applyText");
+        var copyMsg = document.getElementById("copyMsg");
+        var slotBtns = Array.prototype.slice.call(document.querySelectorAll(".slot"));
+        slotBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            chosenLane = btn.getAttribute("data-lane");
+            slotBtns.forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            applyTitle.textContent = "Gusto mong maging " + chosenLane + " ng SEA?";
+            applyText.textContent = laneNotes[chosenLane] + " I-copy ang message na ito at i-send kay myx. Palitan mo lang ang IGN at favorite hero mo.";
+            copyMsg.textContent = "";
+          });
+        });
+
+        document.getElementById("copyApply").addEventListener("click", function () {
+          var msg = "Hi myx! Gusto kong sumali sa SEA (Southeast Asia) bilang " + chosenLane +
+            ". IGN ko: [ilagay ang IGN mo], favorite hero ko: [ilagay ang hero mo]. Kita-kits sa Land of Dawn!";
+          function done() { copyMsg.textContent = "Na-copy na! I-paste mo na lang kay myx."; }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = msg;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { copyMsg.textContent = msg; }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
